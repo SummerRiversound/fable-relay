@@ -16,7 +16,7 @@ the repo root. Per Rule 1, first write the numbered Requirements Ledger to
 covers.
 ```
 
-Fable writes the ledger, delegates again, and ticks items off as the agents' work is checked. If the turn tries to end with items still open, the close guard lists them once:
+Fable writes the ledger, delegates again, and ticks items off as the agents' work is checked. Partway through, the ledger reads:
 
 ```
 - [x] 1. Export button on the report page, admin role only
@@ -26,7 +26,7 @@ Fable writes the ledger, delegates again, and ticks items off as the agents' wor
 - [ ] V. fresh-eyes verification passed
 ```
 
-Item 3 is the kind of detail that drops out between a plan and a spawn prompt; the ledger keeps it in view until someone checks it.
+If the turn tries to end now, the close guard holds it once and lists the two open items, 3 and V. Item 3 is the kind of detail that drops out between a plan and a spawn prompt; the ledger keeps it in view until someone checks it.
 
 ## Why
 
@@ -78,7 +78,7 @@ Delegation loses details on the way down. A request turns into a plan, the plan 
 Before you install, two things it changes:
 
 - **Your default model.** relay-setup sets the global default model to `best` (Fable 5 where your plan has it), after asking you and saving a backup of your settings.
-- **A small script after every tool call.** The PostToolUse counter starts `python3` after each tool call to keep its streak count. It uses only the tool name and session id, writes a counter file in the temp directory, and sends nothing over the network.
+- **A small script after every tool call.** The PostToolUse counter starts `python3` after each tool call to keep its streak count. Of each call it looks only at the tool name, the session id and whether a subagent made it, keeps its count in a small file in the temp directory, and sends nothing over the network.
 
 ```
 /plugin marketplace add https://github.com/SummerRiversound/fable-relay.git
