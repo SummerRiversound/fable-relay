@@ -2,13 +2,16 @@
   "name": "fable-relay",
   "description": "Fable 5 as a token-frugal orchestrator: tiered Opus/Sonnet/Haiku agents, a hook-enforced Requirements Ledger, filesystem-as-shared-memory, and scoped fresh-eyes verification.",
   "owner": {
-    "name": "SummerRiversound"
+    "name": "SummerRiversound",
+    "url": "https://github.com/SummerRiversound"
   },
   "plugins": [
     {
       "name": "fable-relay",
       "source": "./",
-      "description": "Fable 5 as a token-frugal orchestrator with tiered agents, ledger guard hooks, and fresh-eyes verification."
+      "description": "Fable 5 as a token-frugal orchestrator with tiered agents, ledger guard hooks, and fresh-eyes verification.",
+      "category": "productivity",
+      "tags": ["orchestration", "subagents", "hooks"]
     }
   ]
 }

@@ -1,8 +1,32 @@
-# fable-relay 🏃
+# fable-relay
 
 **Requirements that hooks keep track of, for a Fable 5 session that hands its work to Haiku, Sonnet and Opus agents.**
 
 fable-relay runs Fable 5 as the orchestrator at low-to-medium effort and sends the labor to four subagents, each pinned to a model. Every requirement of a task goes into a numbered Requirements Ledger, and two hooks hold the session to it: one refuses a detailed delegation until the ledger exists, the other holds the end of a turn, once per session, while ledger items are open. Large or high-risk changes also get a separate verifier that checks them against the ledger.
+
+## What it looks like
+
+You ask for a feature with eight requirements. Fable plans it and tries to hand the implementation to an executor with a long spawn prompt. No ledger exists yet, so the spawn guard refuses the call:
+
+```
+LEDGER GUARD: this looks like a detailed delegation (spawn prompt > 1500 chars)
+but no active ledger exists in any .workflow/ from the working directory up to
+the repo root. Per Rule 1, first write the numbered Requirements Ledger to
+./.workflow/LEDGER.md ..., then re-spawn citing which ledger items each agent
+covers.
+```
+
+Fable writes the ledger, delegates again, and ticks items off as the agents' work is checked. If the turn tries to end with items still open, the close guard lists them once:
+
+```
+- [x] 1. Export button on the report page, admin role only
+- [x] 2. CSV columns in the order the finance sheet uses
+- [ ] 3. Dates in the account's time zone, not the server's
+- [~] 4. deferred: PDF export, user agreed to a later release
+- [ ] V. fresh-eyes verification passed
+```
+
+Item 3 is the kind of detail that drops out between a plan and a spawn prompt; the ledger keeps it in view until someone checks it.
 
 ## Why
 
@@ -51,6 +75,11 @@ Delegation loses details on the way down. A request turns into a plan, the plan 
 
 ## Install
 
+Before you install, two things it changes:
+
+- **Your default model.** relay-setup sets the global default model to `best` (Fable 5 where your plan has it), after asking you and saving a backup of your settings.
+- **A small script after every tool call.** The PostToolUse counter starts `python3` after each tool call to keep its streak count. It uses only the tool name and session id, writes a counter file in the temp directory, and sends nothing over the network.
+
 ```
 /plugin marketplace add https://github.com/SummerRiversound/fable-relay.git
 /plugin install fable-relay@fable-relay
@@ -78,6 +107,8 @@ Nothing. Every new chat starts with the policy loaded and the agents available. 
 Set them in `~/.claude/settings.json` under `"env"`.
 
 ## Measured overhead
+
+fable-relay is built for long, multi-phase work, where a requirement can drop out between the plan and the agent that implements it. It is not a way to save tokens on small tasks, and the numbers below show that.
 
 A small headless benchmark ([bench/](bench/)) ran three ten-requirement coding tasks with the same Fable 5 session model, once without the plugin and once with it. Both arms met all 30 requirements. With the plugin the runs cost 1.4 to 2.1 times as much and took 2.5 to 8.6 times as long, and Fable's own output tokens did not fall. On tasks this small the ledger and guards are pure overhead; whether they pay off on longer multi-phase work is not measured yet. One run per cell, so the numbers are directional.
 
